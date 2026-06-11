@@ -1,0 +1,505 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Sign Language Bridge API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: auth
+    description: Authentication
+  - name: predictions
+    description: Gesture prediction history
+  - name: analytics
+    description: Analytics and statistics
+  - name: settings
+    description: User settings
+
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "409":
+          description: Email already exists
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login with email and password
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user profile
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /predictions:
+    get:
+      operationId: listPredictions
+      tags: [predictions]
+      summary: List prediction history for authenticated user
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: language
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Prediction list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PredictionListResponse"
+    post:
+      operationId: createPrediction
+      tags: [predictions]
+      summary: Save a new prediction
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PredictionInput"
+      responses:
+        "201":
+          description: Prediction saved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Prediction"
+
+  /predictions/clear:
+    delete:
+      operationId: clearPredictions
+      tags: [predictions]
+      summary: Clear all prediction history for current user
+      security:
+        - bearerAuth: []
+      responses:
+        "204":
+          description: Cleared
+
+  /predictions/{id}:
+    delete:
+      operationId: deletePrediction
+      tags: [predictions]
+      summary: Delete a prediction
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /analytics/summary:
+    get:
+      operationId: getAnalyticsSummary
+      tags: [analytics]
+      summary: Get overall analytics summary
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Analytics summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyticsSummary"
+
+  /analytics/top-gestures:
+    get:
+      operationId: getTopGestures
+      tags: [analytics]
+      summary: Get most-used gestures
+      security:
+        - bearerAuth: []
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 10
+      responses:
+        "200":
+          description: Top gestures
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/GestureCount"
+
+  /analytics/daily:
+    get:
+      operationId: getDailyAnalytics
+      tags: [analytics]
+      summary: Get daily prediction counts for the last 30 days
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Daily analytics
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DailyCount"
+
+  /analytics/confidence-trend:
+    get:
+      operationId: getConfidenceTrend
+      tags: [analytics]
+      summary: Get confidence score trend over last 50 predictions
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: Confidence trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ConfidenceTrendPoint"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get user settings
+      security:
+        - bearerAuth: []
+      responses:
+        "200":
+          description: User settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSettings"
+    put:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update user settings
+      security:
+        - bearerAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UserSettingsInput"
+      responses:
+        "200":
+          description: Updated settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserSettings"
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required: [status]
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required: [error]
+
+    RegisterInput:
+      type: object
+      required: [email, password, name]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          minLength: 6
+        name:
+          type: string
+          minLength: 1
+
+    LoginInput:
+      type: object
+      required: [email, password]
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+
+    User:
+      type: object
+      required: [id, email, name, role, createdAt]
+      properties:
+        id:
+          type: integer
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [user, admin]
+        createdAt:
+          type: string
+          format: date-time
+
+    AuthResponse:
+      type: object
+      required: [token, user]
+      properties:
+        token:
+          type: string
+        user:
+          $ref: "#/components/schemas/User"
+
+    Prediction:
+      type: object
+      required: [id, userId, gesture, confidence, text, language, createdAt]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        gesture:
+          type: string
+        confidence:
+          type: number
+        text:
+          type: string
+        translatedText:
+          type: ["string", "null"]
+        language:
+          type: string
+        sentence:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+
+    PredictionInput:
+      type: object
+      required: [gesture, confidence, text, language]
+      properties:
+        gesture:
+          type: string
+        confidence:
+          type: number
+        text:
+          type: string
+        translatedText:
+          type: ["string", "null"]
+        language:
+          type: string
+        sentence:
+          type: ["string", "null"]
+
+    PredictionListResponse:
+      type: object
+      required: [predictions, total]
+      properties:
+        predictions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Prediction"
+        total:
+          type: integer
+
+    AnalyticsSummary:
+      type: object
+      required: [totalPredictions, uniqueGestures, avgConfidence, todayCount, streakDays]
+      properties:
+        totalPredictions:
+          type: integer
+        uniqueGestures:
+          type: integer
+        avgConfidence:
+          type: number
+        todayCount:
+          type: integer
+        streakDays:
+          type: integer
+
+    GestureCount:
+      type: object
+      required: [gesture, count]
+      properties:
+        gesture:
+          type: string
+        count:
+          type: integer
+
+    DailyCount:
+      type: object
+      required: [date, count]
+      properties:
+        date:
+          type: string
+        count:
+          type: integer
+
+    ConfidenceTrendPoint:
+      type: object
+      required: [index, confidence, gesture]
+      properties:
+        index:
+          type: integer
+        confidence:
+          type: number
+        gesture:
+          type: string
+
+    UserSettings:
+      type: object
+      required: [id, userId, language, voiceSpeed, darkMode, showLandmarks, showConfidence, autoSpeak]
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        language:
+          type: string
+        voiceSpeed:
+          type: number
+        darkMode:
+          type: boolean
+        showLandmarks:
+          type: boolean
+        showConfidence:
+          type: boolean
+        autoSpeak:
+          type: boolean
+
+    UserSettingsInput:
+      type: object
+      properties:
+        language:
+          type: string
+        voiceSpeed:
+          type: number
+        darkMode:
+          type: boolean
+        showLandmarks:
+          type: boolean
+        showConfidence:
+          type: boolean
+        autoSpeak:
+          type: boolean

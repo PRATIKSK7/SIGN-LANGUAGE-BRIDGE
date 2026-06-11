@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Sign Language Bridge"
+version = "1.0.0"
+id = "artifacts/sign-lang"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18367
+
+[services.development]
+run = "pnpm --filter @workspace/sign-lang run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/sign-lang", "run", "build" ]
+publicDir = "artifacts/sign-lang/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18367"
+BASE_PATH = "/"
