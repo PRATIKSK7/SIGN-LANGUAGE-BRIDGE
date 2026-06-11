@@ -351,8 +351,8 @@ Distributed under the MIT License. See `LICENSE` for more information.
 
 For professional inquiries, collaboration, or feedback regarding this project:
 
-- **Email:** *[Add Professional Email]*
-- **Project Link:** *[Add GitHub Repo Link]*
+- **Email:** *pratiksk0077@gmail.com*
+- **Project Link:** *https://github.com/PRATIKSK7/SIGN-LANGUAGE-BRIDGE*
 
 ---
 
