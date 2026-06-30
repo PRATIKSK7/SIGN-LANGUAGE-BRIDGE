@@ -1,3 +1,7 @@
+<div align="center">
+  <img src="assets/banner.png" alt="Sign Language Bridge Banner" width="100%">
+</div>
+
 <h1 align="center">
   <br>
   Real-Time Sign Language Detection and Recognition System
